@@ -6,23 +6,36 @@
 <title>For My Love ❤️</title>
 <style>
   * {
-    box-sizing: border-box; /* fixes width overflow issues */
+    box-sizing: border-box;
   }
 
-  body {
+  html, body {
     margin: 0;
     padding: 0;
     font-family: 'Arial', sans-serif;
     background: radial-gradient(circle at top, #000000, #ff1493);
     color: #fff;
     overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  #hearts {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 0;
   }
 
   .heart {
     position: absolute;
-    font-size: 24px;
+    font-size: clamp(18px, 4vw, 32px);
     animation: floatUp linear infinite;
     user-select: none;
+    left: 0;
+    top: 0;
   }
 
   @keyframes floatUp {
@@ -35,58 +48,103 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    min-height: 100dvh; /* fix for mobile screens */
+    min-height: 100vh;
     text-align: center;
-    padding: 20px;
+    padding: clamp(10px, 4vw, 32px);
     position: relative;
     z-index: 1;
+    width: 100%;
+    max-width: 100vw;
   }
 
   h1 {
-    font-size: clamp(1.5rem, 5vw, 2.2rem); /* responsive title */
-    margin-bottom: 20px;
+    font-size: clamp(1.5rem, 6vw, 2.5rem);
+    margin-bottom: clamp(12px, 3vw, 24px);
     color: #ff69b4;
     text-shadow: 0 0 10px #ff1493;
+    word-break: break-word;
   }
 
   .btn {
-    padding: 12px 24px;
-    font-size: clamp(14px, 4vw, 18px); /* scale on mobile */
+    padding: clamp(10px, 2vw, 16px) clamp(20px, 6vw, 32px);
+    font-size: clamp(14px, 4vw, 20px);
     background: #ff1493;
     border: none;
     border-radius: 50px;
     cursor: pointer;
     color: #fff;
     box-shadow: 0 0 20px #ff1493;
-    margin: 10px;
+    margin: clamp(8px, 2vw, 16px);
     transition: transform 0.3s;
+    width: auto;
+    max-width: 90vw;
+    word-break: break-word;
   }
 
   .btn:hover { transform: scale(1.1); }
 
   video {
     width: 100%;
-    max-width: 800px;   /* bigger on laptop */
+    max-width: 600px;
     height: auto;
     border-radius: 15px;
     box-shadow: 0 0 20px #ff1493;
-    margin-bottom: 20px;
+    margin-bottom: clamp(12px, 3vw, 24px);
+    background: #222;
+    display: block;
   }
 
   .message-box {
     width: 100%;
-    max-width: 800px;
-    margin-top: 20px;
+    max-width: 600px;
+    margin-top: clamp(12px, 3vw, 24px);
     background: rgba(255,20,147,0.2);
     border: 2px solid #ff1493;
     border-radius: 10px;
-    padding: 15px;
+    padding: clamp(10px, 3vw, 20px);
     overflow-y: auto;
-    max-height: 50vh; /* adjusts for small screens */
-    font-size: clamp(13px, 3.5vw, 16px);
+    max-height: 50vh;
+    font-size: clamp(13px, 3vw, 18px);
     line-height: 1.6;
     display: none;
+    word-break: break-word;
   }
+
+  @media (max-width: 600px) {
+    .container, .message-box, video {
+      max-width: 98vw;
+      padding: 2vw;
+    }
+    h1 {
+      font-size: clamp(1.2rem, 8vw, 2rem);
+    }
+    .btn {
+      font-size: clamp(13px, 6vw, 18px);
+      padding: 10px 18px;
+    }
+    .message-box {
+      font-size: clamp(12px, 5vw, 16px);
+      max-height: 40vh;
+    }
+  }
+
+  @media (max-width: 600px) {
+  .container, .message-box, video {
+    max-width: 98vw;
+    padding: 2vw;
+  }
+  h1 {
+    font-size: clamp(1.2rem, 8vw, 2rem);
+  }
+  .btn {
+    font-size: clamp(13px, 6vw, 18px);
+    padding: 10px 18px;
+  }
+  .message-box {
+    font-size: clamp(12px, 5vw, 16px);
+    max-height: 40vh;
+  }
+}
 </style>
 </head>
 <body>
@@ -110,14 +168,14 @@
   // Floating hearts
   const heartsContainer = document.getElementById('hearts');
   const heartsArray = [];
-  const heartCount = 12; // fewer for phone
+  const heartCount = window.innerWidth < 600 ? 8 : 12; // fewer for phone
   const usedPositions = [];
 
   function getRandomX(width) {
     let pos;
     let safe = false;
     while(!safe) {
-      pos = Math.random() * (window.innerWidth - width);
+      pos = Math.random() * (window.innerWidth - width - 10);
       safe = true;
       for(let used of usedPositions){
         if(Math.abs(used - pos) < width + 10){ safe = false; break; }
@@ -130,8 +188,8 @@
   for(let i=0; i<heartCount; i++){
     const heart = document.createElement('div');
     heart.className = 'heart';
-    heart.style.left = getRandomX(30) + 'px';
-    heart.style.fontSize = 18 + Math.random()*15 + 'px';
+    heart.style.left = getRandomX(32) + 'px';
+    heart.style.fontSize = (window.innerWidth < 600 ? 18 : 24) + Math.random()*12 + 'px';
     heart.style.animationDuration = 5 + Math.random()*5 + 's';
     heart.innerText = '❤️';
     heartsContainer.appendChild(heart);
