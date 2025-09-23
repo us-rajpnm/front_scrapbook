@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>For My Love ❤️</title>
 <style>
+  * {
+    box-sizing: border-box; /* fixes width overflow issues */
+  }
+
   body {
     margin: 0;
     padding: 0;
@@ -31,7 +35,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    min-height: 100vh;
+    min-height: 100dvh; /* fix for mobile screens */
     text-align: center;
     padding: 20px;
     position: relative;
@@ -39,7 +43,7 @@
   }
 
   h1 {
-    font-size: 2.2rem;
+    font-size: clamp(1.5rem, 5vw, 2.2rem); /* responsive title */
     margin-bottom: 20px;
     color: #ff69b4;
     text-shadow: 0 0 10px #ff1493;
@@ -47,7 +51,7 @@
 
   .btn {
     padding: 12px 24px;
-    font-size: 18px;
+    font-size: clamp(14px, 4vw, 18px); /* scale on mobile */
     background: #ff1493;
     border: none;
     border-radius: 50px;
@@ -62,7 +66,8 @@
 
   video {
     width: 100%;
-    max-width: 90vw;   /* fits phone & laptop */
+    max-width: 800px;   /* bigger on laptop */
+    height: auto;
     border-radius: 15px;
     box-shadow: 0 0 20px #ff1493;
     margin-bottom: 20px;
@@ -70,31 +75,17 @@
 
   .message-box {
     width: 100%;
-    max-width: 90vw;   /* responsive */
+    max-width: 800px;
     margin-top: 20px;
     background: rgba(255,20,147,0.2);
     border: 2px solid #ff1493;
     border-radius: 10px;
     padding: 15px;
     overflow-y: auto;
-    max-height: 50vh; /* dynamic height */
-    font-size: 16px;
+    max-height: 50vh; /* adjusts for small screens */
+    font-size: clamp(13px, 3.5vw, 16px);
     line-height: 1.6;
-    display: none; /* hidden initially */
-  }
-
-  /* RESPONSIVE FIXES */
-  @media (max-width: 768px) {
-    h1 { font-size: 1.8rem; }
-    .btn { font-size: 16px; padding: 10px 20px; }
-    video { max-width: 95vw; }
-    .message-box { font-size: 14px; max-height: 60vh; }
-  }
-
-  @media (max-width: 480px) {
-    h1 { font-size: 1.5rem; }
-    .btn { font-size: 14px; padding: 8px 16px; }
-    .message-box { font-size: 13px; padding: 10px; }
+    display: none;
   }
 </style>
 </head>
@@ -103,9 +94,9 @@
 <div id="hearts"></div>
 
 <div class="container">
-  <h1>For My Love ❤️</h1>
+  <h1>For My Jaana ❤️</h1>
 
-  <video controls>
+  <video controls playsinline>
     <source src="YOUR_GOOGLE_DRIVE_VIDEO_LINK_HERE" type="video/mp4">
     Your browser does not support the video tag.
   </video>
@@ -119,7 +110,7 @@
   // Floating hearts
   const heartsContainer = document.getElementById('hearts');
   const heartsArray = [];
-  const heartCount = 15;
+  const heartCount = 12; // fewer for phone
   const usedPositions = [];
 
   function getRandomX(width) {
@@ -150,23 +141,22 @@
   // Button click to fetch messages from Google Sheet
   const btn = document.getElementById('showMsgBtn');
   btn.addEventListener('click', () => {
-    btn.style.display = 'none'; // hide button
+    btn.style.display = 'none';
     const box = document.getElementById('messageBox');
     box.style.display = 'block';
 
-    // Google Sheet CSV URL (publish to web)
     const sheetCSV = "YOUR_GOOGLE_SHEET_CSV_LINK_HERE";
 
     fetch(sheetCSV)
       .then(response => response.text())
       .then(data => {
-        const lines = data.split('\n').slice(1); // skip header
+        const lines = data.split('\n').slice(1);
         let i = 0;
         function typeLine(){
           if(i < lines.length){
             box.innerText += lines[i].trim() + "\n";
             i++;
-            setTimeout(typeLine, 600); // type line by line
+            setTimeout(typeLine, 600);
           }
         }
         typeLine();
