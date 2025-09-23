@@ -39,15 +39,15 @@
   }
 
   h1 {
-    font-size: 2.5rem;
+    font-size: 2.2rem;
     margin-bottom: 20px;
     color: #ff69b4;
     text-shadow: 0 0 10px #ff1493;
   }
 
   .btn {
-    padding: 15px 30px;
-    font-size: 20px;
+    padding: 12px 24px;
+    font-size: 18px;
     background: #ff1493;
     border: none;
     border-radius: 50px;
@@ -62,27 +62,39 @@
 
   video {
     width: 100%;
-    max-width: 900px; /* bigger video */
-    aspect-ratio: 16/9;
+    max-width: 90vw;   /* fits phone & laptop */
     border-radius: 15px;
-    box-shadow: 0 0 25px #ff1493;
+    box-shadow: 0 0 20px #ff1493;
     margin-bottom: 20px;
   }
 
   .message-box {
-    width: 90%;
-    max-width: 600px;
+    width: 100%;
+    max-width: 90vw;   /* responsive */
     margin-top: 20px;
     background: rgba(255,20,147,0.2);
     border: 2px solid #ff1493;
     border-radius: 10px;
-    padding: 20px;
+    padding: 15px;
     overflow-y: auto;
-    max-height: 400px;
-    font-size: 18px;
+    max-height: 50vh; /* dynamic height */
+    font-size: 16px;
     line-height: 1.6;
     display: none; /* hidden initially */
-    white-space: pre-line;
+  }
+
+  /* RESPONSIVE FIXES */
+  @media (max-width: 768px) {
+    h1 { font-size: 1.8rem; }
+    .btn { font-size: 16px; padding: 10px 20px; }
+    video { max-width: 95vw; }
+    .message-box { font-size: 14px; max-height: 60vh; }
+  }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 1.5rem; }
+    .btn { font-size: 14px; padding: 8px 16px; }
+    .message-box { font-size: 13px; padding: 10px; }
   }
 </style>
 </head>
@@ -91,7 +103,7 @@
 <div id="hearts"></div>
 
 <div class="container">
-  <h1>For My Jaana ❤️</h1>
+  <h1>For My Love ❤️</h1>
 
   <video controls>
     <source src="YOUR_GOOGLE_DRIVE_VIDEO_LINK_HERE" type="video/mp4">
@@ -107,7 +119,7 @@
   // Floating hearts
   const heartsContainer = document.getElementById('hearts');
   const heartsArray = [];
-  const heartCount = 20;
+  const heartCount = 15;
   const usedPositions = [];
 
   function getRandomX(width) {
@@ -128,21 +140,11 @@
     const heart = document.createElement('div');
     heart.className = 'heart';
     heart.style.left = getRandomX(30) + 'px';
-    heart.style.fontSize = 20 + Math.random()*15 + 'px';
+    heart.style.fontSize = 18 + Math.random()*15 + 'px';
     heart.style.animationDuration = 5 + Math.random()*5 + 's';
     heart.innerText = '❤️';
     heartsContainer.appendChild(heart);
     heartsArray.push(heart);
-  }
-
-  // Gentle heart pop on load
-  window.onload = () => {
-    heartsArray.forEach((heart, i)=>{
-      setTimeout(()=>{
-        heart.style.transform = `scale(1.5)`;
-        setTimeout(()=>heart.style.transform = `scale(1)`, 500);
-      }, i*100);
-    });
   }
 
   // Button click to fetch messages from Google Sheet
@@ -152,7 +154,7 @@
     const box = document.getElementById('messageBox');
     box.style.display = 'block';
 
-    // Google Sheet CSV URL (published)
+    // Google Sheet CSV URL (publish to web)
     const sheetCSV = "YOUR_GOOGLE_SHEET_CSV_LINK_HERE";
 
     fetch(sheetCSV)
