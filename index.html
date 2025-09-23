@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Love ❤️</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Arial', sans-serif;
+    background: radial-gradient(circle at top, #000000, #ff1493);
+    color: #fff;
+    overflow-x: hidden;
+  }
+
+  .heart {
+    position: absolute;
+    font-size: 24px;
+    animation: floatUp linear infinite;
+    user-select: none;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(100vh); opacity: 1; }
+    100% { transform: translateY(-10vh); opacity: 0; }
+  }
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    text-align: center;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    color: #ff69b4;
+    text-shadow: 0 0 10px #ff1493;
+  }
+
+  .btn {
+    padding: 15px 30px;
+    font-size: 20px;
+    background: #ff1493;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    color: #fff;
+    box-shadow: 0 0 20px #ff1493;
+    margin: 10px;
+    transition: transform 0.3s;
+  }
+
+  .btn:hover { transform: scale(1.1); }
+
+  video {
+    width: 100%;
+    max-width: 900px; /* bigger video */
+    aspect-ratio: 16/9;
+    border-radius: 15px;
+    box-shadow: 0 0 25px #ff1493;
+    margin-bottom: 20px;
+  }
+
+  .message-box {
+    width: 90%;
+    max-width: 600px;
+    margin-top: 20px;
+    background: rgba(255,20,147,0.2);
+    border: 2px solid #ff1493;
+    border-radius: 10px;
+    padding: 20px;
+    overflow-y: auto;
+    max-height: 400px;
+    font-size: 18px;
+    line-height: 1.6;
+    display: none; /* hidden initially */
+    white-space: pre-line;
+  }
+</style>
+</head>
+<body>
+
+<div id="hearts"></div>
+
+<div class="container">
+  <h1>For My Jaana ❤️</h1>
+
+  <video controls>
+    <source src="YOUR_GOOGLE_DRIVE_VIDEO_LINK_HERE" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+
+  <button class="btn" id="showMsgBtn">My Messages for You 💌</button>
+
+  <div class="message-box" id="messageBox"></div>
+</div>
+
+<script>
+  // Floating hearts
+  const heartsContainer = document.getElementById('hearts');
+  const heartsArray = [];
+  const heartCount = 20;
+  const usedPositions = [];
+
+  function getRandomX(width) {
+    let pos;
+    let safe = false;
+    while(!safe) {
+      pos = Math.random() * (window.innerWidth - width);
+      safe = true;
+      for(let used of usedPositions){
+        if(Math.abs(used - pos) < width + 10){ safe = false; break; }
+      }
+    }
+    usedPositions.push(pos);
+    return pos;
+  }
+
+  for(let i=0; i<heartCount; i++){
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.style.left = getRandomX(30) + 'px';
+    heart.style.fontSize = 20 + Math.random()*15 + 'px';
+    heart.style.animationDuration = 5 + Math.random()*5 + 's';
+    heart.innerText = '❤️';
+    heartsContainer.appendChild(heart);
+    heartsArray.push(heart);
+  }
+
+  // Gentle heart pop on load
+  window.onload = () => {
+    heartsArray.forEach((heart, i)=>{
+      setTimeout(()=>{
+        heart.style.transform = `scale(1.5)`;
+        setTimeout(()=>heart.style.transform = `scale(1)`, 500);
+      }, i*100);
+    });
+  }
+
+  // Button click to fetch messages from Google Sheet
+  const btn = document.getElementById('showMsgBtn');
+  btn.addEventListener('click', () => {
+    btn.style.display = 'none'; // hide button
+    const box = document.getElementById('messageBox');
+    box.style.display = 'block';
+
+    // Google Sheet CSV URL (published)
+    const sheetCSV = "YOUR_GOOGLE_SHEET_CSV_LINK_HERE";
+
+    fetch(sheetCSV)
+      .then(response => response.text())
+      .then(data => {
+        const lines = data.split('\n').slice(1); // skip header
+        let i = 0;
+        function typeLine(){
+          if(i < lines.length){
+            box.innerText += lines[i].trim() + "\n";
+            i++;
+            setTimeout(typeLine, 600); // type line by line
+          }
+        }
+        typeLine();
+      });
+  });
+</script>
+
+</body>
+</html>
